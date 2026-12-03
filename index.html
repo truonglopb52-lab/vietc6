@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Không Gian Đa Phương Tiện</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0d9488 100%);
+      --card-bg: rgba(255, 255, 255, 0.12);
+      --card-border: rgba(255, 255, 255, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+    }
+
+    body[data-theme="sunset"] {
+      --bg-gradient: linear-gradient(135deg, #2e1065 0%, #9d174d 50%, #ea580c 100%);
+      --accent: #fb923c;
+      --accent-hover: #ea580c;
+    }
+
+    body[data-theme="forest"] {
+      --bg-gradient: linear-gradient(135deg, #052e16 0%, #14532d 50%, #0f766e 100%);
+      --accent: #34d399;
+      --accent-hover: #059669;
+    }
+
+    body[data-theme="aurora"] {
+      --bg-gradient: linear-gradient(135deg, #090d16 0%, #311042 48%, #0e7490 100%);
+      --accent: #c084fc;
+      --accent-hover: #9333ea;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 32px 20px 60px;
+      transition: background 0.5s ease;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 620px;
+      margin: 0 auto 22px;
+      line-height: 1.6;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.35);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .theme-btn {
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
+      opacity: 0.8;
+    }
+
+    .theme-btn:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    .theme-btn.active {
+      opacity: 1;
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    .btn-ocean { background: linear-gradient(135deg, #1e3a8a, #0d9488); }
+    .btn-sunset { background: linear-gradient(135deg, #9d174d, #ea580c); }
+    .btn-forest { background: linear-gradient(135deg, #14532d, #0f766e); }
+    .btn-aurora { background: linear-gradient(135deg, #4c1d95, #0e7490); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    .media-box {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .media-box img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-box video {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+
+    .audio-wrapper {
+      padding: 26px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 220px;
+      text-align: center;
+    }
+
+    .audio-disc {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #ffffff55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .track-name {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    audio {
+      width: 100%;
+      height: 40px;
+      border-radius: 999px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .file-label {
+      flex: 1;
+      text-align: center;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .file-label:hover {
+      background: var(--accent-hover);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+  </style>
+</head>
+<body data-theme="ocean">
+  <div class="container">
+    <header>
+      <h1>Không Gian Đa Phương Tiện</h1>
+      <p class="subtitle">
+        Trình chiếu hình ảnh, âm thanh và video chất lượng cao. Bạn có thể thưởng thức nội dung mẫu hoặc tải tệp từ thiết bị lên để xem ngay.
+      </p>
+      <div class="theme-switcher" role="group" aria-label="Chọn màu nền">
+        <button class="theme-btn btn-ocean active" onclick="setTheme('ocean', this)">Đại Dương</button>
+        <button class="theme-btn btn-sunset" onclick="setTheme('sunset', this)">Hoàng Hôn</button>
+        <button class="theme-btn btn-forest" onclick="setTheme('forest', this)">Rừng Xanh</button>
+        <button class="theme-btn btn-aurora" onclick="setTheme('aurora', this)">Cực Quang</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Thẻ Hình Ảnh -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Bộ Sưu Tập Ảnh</h2>
+          <span class="badge" id="image-badge">Ảnh mẫu</span>
+        </div>
+        <div class="media-box">
+          <img
+            id="image-preview"
+            src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"
+            alt="Phong cảnh thiên nhiên"
+          />
+        </div>
+        <div class="controls">
+          <label class="file-label" for="image-input">Chọn ảnh từ máy</label>
+          <input type="file" id="image-input" accept="image/*" />
+          <button class="reset-btn" onclick="resetMedia('image')">Mặc định</button>
+        </div>
+      </section>
+
+      <!-- Thẻ Âm Thanh -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Trình Phát Âm Thanh</h2>
+          <span class="badge" id="audio-badge">Nhạc mẫu</span>
+        </div>
+        <div class="media-box">
+          <div class="audio-wrapper">
+            <div class="audio-disc">♪</div>
+            <div class="track-name" id="audio-name">Giai điệu thư giãn thiên nhiên</div>
+            <audio id="audio-preview" controls>
+              <source
+                src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+                type="audio/mpeg"
+              />
+              Trình duyệt của bạn không hỗ trợ phát âm thanh.
+            </audio>
+          </div>
+        </div>
+        <div class="controls">
+          <label class="file-label" for="audio-input">Chọn nhạc từ máy</label>
+          <input type="file" id="audio-input" accept="audio/*" />
+          <button class="reset-btn" onclick="resetMedia('audio')">Mặc định</button>
+        </div>
+      </section>
+
+      <!-- Thẻ Video -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Trình Chiếu Video</h2>
+          <span class="badge" id="video-badge">Video mẫu</span>
+        </div>
+        <div class="media-box">
+          <video id="video-preview" controls playsinline>
+            <source
+              src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+              type="video/mp4"
+            />
+            Trình duyệt của bạn không hỗ trợ phát video.
+          </video>
+        </div>
+        <div class="controls">
+          <label class="file-label" for="video-input">Chọn video từ máy</label>
+          <input type="file" id="video-input" accept="video/*" />
+          <button class="reset-btn" onclick="resetMedia('video')">Mặc định</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const defaults = {
+      image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+      audio: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+      audioTitle: "Giai điệu thư giãn thiên nhiên",
+      video: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+    };
+
+    function setTheme(themeName, btn) {
+      document.body.setAttribute("data-theme", themeName);
+      document.querySelectorAll(".theme-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    document.getElementById("image-input").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById("image-preview").src = URL.createObjectURL(file);
+      document.getElementById("image-badge").textContent = file.name;
+    });
+
+    document.getElementById("audio-input").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const audioEl = document.getElementById("audio-preview");
+      audioEl.src = URL.createObjectURL(file);
+      audioEl.play();
+      document.getElementById("audio-name").textContent = file.name;
+      document.getElementById("audio-badge").textContent = "Tệp cá nhân";
+    });
+
+    document.getElementById("video-input").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const videoEl = document.getElementById("video-preview");
+      videoEl.src = URL.createObjectURL(file);
+      videoEl.play();
+      document.getElementById("video-badge").textContent = file.name;
+    });
+
+    function resetMedia(type) {
+      if (type === "image") {
+        document.getElementById("image-preview").src = defaults.image;
+        document.getElementById("image-badge").textContent = "Ảnh mẫu";
+        document.getElementById("image-input").value = "";
+      } else if (type === "audio") {
+        const audioEl = document.getElementById("audio-preview");
+        audioEl.pause();
+        audioEl.src = defaults.audio;
+        document.getElementById("audio-name").textContent = defaults.audioTitle;
+        document.getElementById("audio-badge").textContent = "Nhạc mẫu";
+        document.getElementById("audio-input").value = "";
+      } else if (type === "video") {
+        const videoEl = document.getElementById("video-preview");
+        videoEl.pause();
+        videoEl.src = defaults.video;
+        document.getElementById("video-badge").textContent = "Video mẫu";
+        document.getElementById("video-input").value = "";
+      }
+    }
+  </script>
+</body>
+</html>
